@@ -18,10 +18,12 @@ jobs:
           for name in REGISTRY NAMESPACE USERNAME PASSWORD; do
             if [[ -z "${!name}" ]]; then echo "Missing $name"; exit 1; fi
           done
-          if printf '%s' "$PASSWORD" | skopeo login --username "$USERNAME" --password-stdin "$REGISTRY" >/dev/null 2>&1; then
+          if printf '%s' "$PASSWORD" | skopeo login --username "$USERNAME" --password-stdin "$REGISTRY" >/dev/null 2>/tmp/acr-login.err; then
             echo 'Registry login: OK'
           else
-            echo 'Registry login: FAILED'; exit 1
+            echo 'Registry login: FAILED'
+            if grep -Eqi 'unauthorized|denied|401' /tmp/acr-login.err; then echo 'Cause: authentication rejected'; elif grep -Eqi 'unknown flag|unknown command|not found' /tmp/acr-login.err; then echo 'Cause: command or option unavailable'; elif grep -Eqi 'timeout|connection|network|dns|certificate|lookup' /tmp/acr-login.err; then echo 'Cause: connectivity or TLS error'; else echo 'Cause: other login error'; fi
+            exit 1
           fi
           for repo in vllm-omni vllm-openai; do
             if skopeo list-tags "docker://$REGISTRY/$NAMESPACE/$repo" >/dev/null 2>&1; then
