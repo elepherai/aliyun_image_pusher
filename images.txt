@@ -1,3 +1,1 @@
-openmetadata/db:2.1.1
-openmetadata/server:2.1.1
-openmetadata/ingestion:2.1.1
+vllm/vllm-omni:v0.34.0
