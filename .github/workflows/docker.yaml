@@ -68,6 +68,11 @@ jobs:
                   repo_base="${image_name_tag}"
               fi
 
+              # 复用已存在的 vLLM 阿里云镜像仓库
+              case "${path%%:*}" in
+                  vllm/vllm-omni|vllm/vllm-openai) repo_base="$image_name_tag" ;;
+              esac
+
               # 非 amd64 的镜像在名字里加上架构后缀，避免和 amd64 版本互相覆盖
               suffix=""
               [[ "$arch" != "amd64" ]] && suffix="-${arch}"
